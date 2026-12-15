@@ -76,10 +76,11 @@ static void acp6x_enable_interrupts(void __iomem *acp_base)
 
 static void acp6x_disable_interrupts(void __iomem *acp_base)
 {
+	acp6x_writel(0x00, acp_base + ACP_EXTERNAL_INTR_ENB);
+	acp6x_writel(0x00, acp_base + ACP_EXTERNAL_INTR_CNTL);
 	acp6x_writel(ACP_EXT_INTR_STAT_CLEAR_MASK, acp_base +
 		     ACP_EXTERNAL_INTR_STAT);
-	acp6x_writel(0x00, acp_base + ACP_EXTERNAL_INTR_CNTL);
-	acp6x_writel(0x00, acp_base + ACP_EXTERNAL_INTR_ENB);
+	acp6x_readl(acp_base + ACP_EXTERNAL_INTR_STAT);
 }
 
 static int acp6x_init(void __iomem *acp_base)
@@ -260,8 +261,8 @@ static int snd_acp6x_probe(struct pci_dev *pci,
 		}
 		break;
 	}
-	ret = devm_request_irq(&pci->dev, pci->irq, acp6x_irq_handler,
-			       irqflags, "ACP_PCI_IRQ", adata);
+	ret = request_irq(pci->irq, acp6x_irq_handler, irqflags,
+			  "ACP_PCI_IRQ", adata);
 	if (ret) {
 		dev_err(&pci->dev, "ACP PCI IRQ request failed\n");
 		goto unregister_devs;
@@ -355,6 +356,8 @@ static void snd_acp6x_remove(struct pci_dev *pci)
 	int ret, index;
 
 	adata = pci_get_drvdata(pci);
+	acp6x_disable_interrupts(adata->acp6x_base);
+	free_irq(pci->irq, adata);
 	if (adata->acp6x_audio_mode == ACP6x_PDM_MODE) {
 		for (index = 0; index < ACP6x_DEVS; index++)
 			platform_device_unregister(adata->pdev[index]);
