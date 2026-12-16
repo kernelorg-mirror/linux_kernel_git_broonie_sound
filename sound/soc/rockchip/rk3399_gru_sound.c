@@ -505,6 +505,11 @@ static int rockchip_sound_codec_node_match(struct device_node *np_codec)
 	return -1;
 }
 
+static void rockchip_sound_put_node(void *data)
+{
+	of_node_put(data);
+}
+
 static int rockchip_sound_of_parse_dais(struct device *dev,
 					struct snd_soc_card *card)
 {
@@ -512,7 +517,7 @@ static int rockchip_sound_of_parse_dais(struct device *dev,
 	struct device_node *np_codec;
 	struct snd_soc_dai_link *dai;
 	struct snd_soc_dapm_route *routes;
-	int i, index;
+	int i, index, ret;
 	int num_routes;
 
 	card->dai_link = devm_kzalloc_objs(dev, *card->dai_link,
@@ -529,7 +534,19 @@ static int rockchip_sound_of_parse_dais(struct device *dev,
 	card->dapm_routes = routes;
 
 	np_cpu0 = of_parse_phandle(dev->of_node, "rockchip,cpu", 0);
+	if (np_cpu0) {
+		ret = devm_add_action_or_reset(dev, rockchip_sound_put_node,
+					       np_cpu0);
+		if (ret)
+			return ret;
+	}
 	np_cpu1 = of_parse_phandle(dev->of_node, "rockchip,cpu", 1);
+	if (np_cpu1) {
+		ret = devm_add_action_or_reset(dev, rockchip_sound_put_node,
+					       np_cpu1);
+		if (ret)
+			return ret;
+	}
 
 	card->num_dapm_routes = 0;
 	card->num_links = 0;
