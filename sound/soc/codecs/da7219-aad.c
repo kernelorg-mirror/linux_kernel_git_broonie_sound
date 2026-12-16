@@ -1022,6 +1022,8 @@ int da7219_aad_init(struct snd_soc_component *component)
 				   "da7219-aad", da7219_aad);
 	if (ret) {
 		dev_err(component->dev, "Failed to request IRQ: %d\n", ret);
+		destroy_workqueue(da7219_aad->aad_wq);
+		da7219_aad->aad_wq = NULL;
 		return ret;
 	}
 
