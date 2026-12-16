@@ -597,6 +597,7 @@ static int tm2_probe(struct platform_device *pdev)
 		}
 
 		ret = snd_soc_get_dai_name(&args, &card->dai_link[i].codecs->dai_name);
+		of_node_put(args.np);
 		if (ret) {
 			dev_err(dev, "Unable to get codec_dai_name\n");
 			goto dai_node_put;
