@@ -1782,7 +1782,7 @@ static int wm5100_set_fll(struct snd_soc_component *component, int fll_id, int s
 		break;
 	case WM5100_FLL2:
 		fll = &wm5100->fll[1];
-		base = WM5100_FLL2_CONTROL_2 - 1;
+		base = WM5100_FLL2_CONTROL_1 - 1;
 		lock = WM5100_FLL2_LOCK_STS;
 		break;
 	default:
